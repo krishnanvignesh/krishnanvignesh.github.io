@@ -12,26 +12,17 @@ SITE = ROOT / "site"
 REQUIRED_PAGES = [
     "index.html",
     "404.html",
-    "about/index.html",
-    "work/index.html",
-    "work/courtroom/index.html",
-    "work/trading-agents/index.html",
-    "work/ap-agent-harness/index.html",
-    "work/openenv-environments/index.html",
-    "work/oxford-academy/index.html",
-    "notes/index.html",
-    "notes/prompting-is-not-a-guardrail/index.html",
 ]
 
 REQUIRED_ASSETS = [
     "styles/tokens.css",
     "styles/main.css",
+    "scripts/board.js",
     "scripts/main.js",
     "favicon.svg",
     "og-card.png",
     "robots.txt",
     "sitemap.xml",
-    "rss.xml",
 ]
 
 FORBIDDEN_PATTERNS = [
@@ -39,8 +30,9 @@ FORBIDDEN_PATTERNS = [
     ("API key", re.compile(r"sk-[A-Za-z0-9\-_]{20,}")),
     ("Private broker/dashboard token", re.compile(r"super-secure-dashboard-token|QF1355|KITE_API_SECRET", re.I)),
     ("Private password", re.compile(r"(?:ADMIN|OWNER)_DEFAULT_PASSWORD|owner123|password123", re.I)),
-    ("Private phone", re.compile(r"919952582236")),
-    ("Employer name (excluded per preference)", re.compile(r"Wood\s+Mackenzie", re.I)),
+    ("Private phone number", re.compile(r"919952582236|9873906651")),
+    ("Private project leak (TradingAgents/Zerodha/Oxford)", re.compile(r"TradingAgents|Zerodha|Ox-ford", re.I)),
+    ("Excluded showcase repo (take-home/hackathon)", re.compile(r"fourx-take-home|ScalerHackathon", re.I)),
 ]
 
 RAW_MARKDOWN_IN_HTML = re.compile(r'(\*"|`[^`<]+`)')
@@ -54,8 +46,6 @@ class PageInspector(HTMLParser):
         self.has_desc = False
         self.has_canonical = False
         self.has_og_title = False
-        self.has_topbar = False
-        self.has_footer = False
         self.internal_refs: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -75,10 +65,6 @@ class PageInspector(HTMLParser):
             href = attr.get("href") or ""
             if href.startswith("/") and not href.startswith("//"):
                 self.internal_refs.append(href)
-        elif tag == "header" and "topbar" in (attr.get("class") or ""):
-            self.has_topbar = True
-        elif tag == "footer" and "site-footer" in (attr.get("class") or ""):
-            self.has_footer = True
         elif tag == "a":
             href = attr.get("href") or ""
             if href.startswith("/") and not href.startswith("//"):
@@ -93,7 +79,6 @@ def resolve_internal(ref: str) -> bool:
     clean = ref.split("#", 1)[0].split("?", 1)[0]
     if not clean:
         return True
-    # Allow separate GitHub Pages project site /courtroom/
     if clean == "/courtroom" or clean.startswith("/courtroom/"):
         return True
     rel = clean.lstrip("/")
@@ -110,16 +95,13 @@ def resolve_internal(ref: str) -> bool:
 def main() -> int:
     errors: list[str] = []
 
-    # 1. Route collision guard
     if (SITE / "courtroom").exists():
         errors.append("COLLISION: site/courtroom/ must NOT exist (reserved for krishnanvignesh/courtroom Pages)")
 
-    # 2. Required files exist
     for rel in REQUIRED_PAGES + REQUIRED_ASSETS:
         if not (SITE / rel).is_file():
             errors.append(f"MISSING: site/{rel}")
 
-    # 3. Secret & privacy scan across site/
     if SITE.exists():
         for path in SITE.rglob("*"):
             if not path.is_file() or path.suffix.lower() in {".png", ".jpg", ".webp", ".woff2"}:
@@ -130,7 +112,6 @@ def main() -> int:
                 if rx.search(text):
                     errors.append(f"FORBIDDEN ({label}): {rel}")
 
-    # 4. Inspect every HTML page
     for html_path in sorted(SITE.rglob("*.html")):
         rel = html_path.relative_to(SITE).as_posix()
         raw_html = html_path.read_text(encoding="utf-8")
@@ -142,10 +123,6 @@ def main() -> int:
             errors.append(f"HTML ({rel}): expected 1 <h1>, found {inspector.h1_count}")
         if not inspector.has_title:
             errors.append(f"HTML ({rel}): missing <title>")
-        if not inspector.has_topbar:
-            errors.append(f"HTML ({rel}): missing <header class='topbar'>")
-        if not inspector.has_footer:
-            errors.append(f"HTML ({rel}): missing <footer class='site-footer'>")
         if rel != "404.html":
             if not inspector.has_desc:
                 errors.append(f"HTML ({rel}): missing meta description")
@@ -157,8 +134,7 @@ def main() -> int:
             if not resolve_internal(ref):
                 errors.append(f"BROKEN LINK ({rel}): {ref}")
 
-    # 5. Validate XML files
-    for xml_rel in ("sitemap.xml", "rss.xml", "favicon.svg"):
+    for xml_rel in ("sitemap.xml", "favicon.svg"):
         xml_path = SITE / xml_rel
         if xml_path.is_file():
             try:

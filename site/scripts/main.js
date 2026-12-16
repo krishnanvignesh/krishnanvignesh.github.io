@@ -1,23 +1,5 @@
 (() => {
   const THEME_KEY = "vk-theme";
-  const DEPTH_KEY = "vk-depth";
-
-  const PALETTE_ITEMS = [
-    { label: "Home", kind: "Page", href: "/" },
-    { label: "All Work & Case Studies", kind: "Page", href: "/work/" },
-    { label: "Courtroom — Deterministic AI Coding Agent Harness", kind: "Open Source", href: "/work/courtroom/" },
-    { label: "TradingAgents Live — Autonomous NSE Multi-Agent Platform", kind: "Case Study", href: "/work/trading-agents/" },
-    { label: "AP Agent Harness (fourx-take-home) — Direct-SDK CLI Agent", kind: "Open Source", href: "/work/ap-agent-harness/" },
-    { label: "OpenEnv RL Environments — Energy Grid & Task Manager", kind: "RL / OpenEnv", href: "/work/openenv-environments/" },
-    { label: "Ox-ford Academy — Full-Stack LMS to $0 Static Edge", kind: "Case Study", href: "/work/oxford-academy/" },
-    { label: "Engineering Notes", kind: "Writing", href: "/notes/" },
-    { label: "Why Prompting Isn't a Guardrail", kind: "Note", href: "/notes/prompting-is-not-a-guardrail/" },
-    { label: "About & Consulting", kind: "Page", href: "/about/" },
-    { label: "Courtroom Live Interactive Demo", kind: "External", href: "https://krishnanvignesh.github.io/courtroom/", external: true },
-    { label: "GitHub (@krishnanvignesh)", kind: "External", href: "https://github.com/krishnanvignesh", external: true },
-    { label: "PyPI (agent-courtroom)", kind: "External", href: "https://pypi.org/project/agent-courtroom/", external: true },
-    { label: "LinkedIn", kind: "External", href: "https://www.linkedin.com/in/vignesh-krishnan/", external: true },
-  ];
 
   function applyTheme(theme) {
     const t = theme === "light" ? "light" : "dark";
@@ -25,32 +7,73 @@
     try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(t === "light"));
-      const icon = btn.querySelector("[data-theme-icon]");
-      if (icon) icon.textContent = t === "light" ? "☾" : "☀";
+      btn.textContent = t === "light" ? "☾ Dark Paper" : "☀ Warm Paper";
     });
   }
 
-  function applyDepth(mode) {
-    const isEng = mode === "engineer";
-    document.body.classList.toggle("engineer-mode", isEng);
-    try { localStorage.setItem(DEPTH_KEY, isEng ? "engineer" : "simple"); } catch (_) {}
-    document.querySelectorAll("[data-view-mode]").forEach((btn) => {
-      const active = btn.getAttribute("data-view-mode") === (isEng ? "engineer" : "simple");
-      btn.classList.toggle("active", active);
-      btn.setAttribute("aria-pressed", String(active));
-    });
+  function setViewMode(mode, scrollTarget) {
+    const isClean = mode === "clean";
+    document.body.classList.toggle("mode-clean", isClean);
+    document.body.classList.toggle("mode-board", !isClean);
+
+    const url = new URL(window.location.href);
+    if (isClean) {
+      url.searchParams.set("view", "clean");
+    } else {
+      url.searchParams.delete("view");
+      url.hash = "";
+    }
+    window.history.replaceState({}, "", url.toString());
+
+    if (isClean && scrollTarget) {
+      window.requestAnimationFrame(() => {
+        const el = document.querySelector(scrollTarget);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      });
+    } else if (isClean) {
+      window.scrollTo({ top: 0 });
+    }
   }
 
-  function initThemeAndDepth() {
+  function initSpotlight() {
+    const spot = document.querySelector(".cursor-spotlight");
+    if (!spot) return;
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (!document.body.classList.contains("mode-clean")) return;
+        spot.style.setProperty("--mx", `${e.clientX}px`);
+        spot.style.setProperty("--my", `${e.clientY}px`);
+      },
+      { passive: true }
+    );
+  }
+
+  function initScrollSpy() {
+    const links = Array.from(document.querySelectorAll(".rail-nav a[href^='#']"));
+    const sections = links
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = `#${entry.target.id}`;
+            links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === id));
+          }
+        }
+      },
+      { rootMargin: "-20% 0px -60% 0px", threshold: 0.01 }
+    );
+    sections.forEach((s) => observer.observe(s));
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
     let savedTheme = "dark";
-    let savedDepth = "simple";
-    try {
-      savedTheme = localStorage.getItem(THEME_KEY) || "dark";
-      savedDepth = localStorage.getItem(DEPTH_KEY) || "simple";
-    } catch (_) {}
-
+    try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch (_) {}
     applyTheme(savedTheme);
-    applyDepth(savedDepth);
 
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -59,127 +82,123 @@
       });
     });
 
-    document.querySelectorAll("[data-view-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        applyDepth(btn.getAttribute("data-view-mode") || "simple");
-      });
-    });
-  }
+    // Dossier drawer elements
+    const drawer = document.getElementById("dossier-drawer");
+    const dCoord = document.getElementById("dossier-coord");
+    const dTitle = document.getElementById("dossier-title");
+    const dSub = document.getElementById("dossier-sub");
+    const dBody = document.getElementById("dossier-body");
+    const progressEl = document.getElementById("hud-progress-count");
 
-  function initFilters() {
-    const buttons = document.querySelectorAll("[data-filter]");
-    const cards = document.querySelectorAll("[data-category]");
-    if (!buttons.length || !cards.length) return;
+    const engine = window.VKRealm.createBoardEngine({
+      onSelectLandmark(lm, count, total) {
+        if (progressEl) progressEl.textContent = `${count} / ${total}`;
+        dCoord.textContent = `SQUARE ${lm.square.toUpperCase()} · ${lm.sub.toUpperCase()}`;
+        dTitle.textContent = lm.title;
+        dSub.textContent = lm.subtitle;
 
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const chosen = btn.getAttribute("data-filter");
-        buttons.forEach((b) => b.classList.toggle("active", b === btn));
-        cards.forEach((card) => {
-          const cat = card.getAttribute("data-category");
-          const show = chosen === "all" || cat === chosen;
-          card.classList.toggle("is-hidden", !show);
+        const tagsHtml = lm.tags.length
+          ? `<div class="dossier-tags">${lm.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>`
+          : "";
+        const linksHtml = lm.links.length
+          ? `<div class="dossier-actions">${lm.links
+              .map((l) => {
+                if (l.action) {
+                  return `<button type="button" class="dossier-link" data-drawer-action="${l.action}">${l.label} →</button>`;
+                }
+                const attrs = l.external ? 'target="_blank" rel="noopener noreferrer"' : "";
+                return `<a class="dossier-link" href="${l.href}" ${attrs}>${l.label} ↗</a>`;
+              })
+              .join("")}</div>`
+          : "";
+
+        dBody.innerHTML = `${lm.html}${tagsHtml}${linksHtml}`;
+        drawer.classList.add("is-open");
+        drawer.setAttribute("aria-hidden", "false");
+        document.getElementById("recruiter-prompt")?.classList.add("is-dismissed");
+
+        // Bind inline actions
+        dBody.querySelectorAll("[data-drawer-action]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const act = btn.getAttribute("data-drawer-action");
+            if (act === "clean") setViewMode("clean");
+            else if (act === "clean-exp") setViewMode("clean", "#experience");
+          });
         });
+
+        // Mount interactive chess puzzle when on Off-the-Clock square
+        const puzzleMount = dBody.querySelector("#drawer-chess-mount");
+        if (puzzleMount) {
+          window.VKRealm.mountChessPuzzle(puzzleMount, () => engine.celebrateBurst());
+        }
+      },
+      onCloseLandmark() {
+        drawer.classList.remove("is-open");
+        drawer.setAttribute("aria-hidden", "true");
+      },
+    });
+    window.__vkBoard = engine;
+
+    // Populate mobile quick-jump landmark ribbon
+    const ribbon = document.getElementById("mobile-ribbon");
+    if (ribbon && window.VKRealm?.LANDMARKS) {
+      ribbon.innerHTML = window.VKRealm.LANDMARKS.map(
+        (lm) => `<button type="button" class="ribbon-chip" data-jump-lm="${lm.id}">${lm.label}</button>`
+      ).join("");
+      ribbon.querySelectorAll("[data-jump-lm]").forEach((btn) => {
+        btn.addEventListener("click", () => engine?.leapToLandmark(btn.getAttribute("data-jump-lm")));
       });
-    });
-  }
-
-  function initCommandPalette() {
-    const dialog = document.createElement("dialog");
-    dialog.id = "cmd-palette";
-    dialog.setAttribute("aria-label", "Quick navigation");
-    dialog.innerHTML = `
-      <div class="cmd-head">
-        <span style="color:var(--dim);font-family:var(--font-mono);font-size:0.85rem;">&gt;</span>
-        <input class="cmd-input" type="search" placeholder="Jump to a project, note, or link..." autocomplete="off" aria-label="Filter pages and links" />
-        <span class="kbd">ESC</span>
-      </div>
-      <ul class="cmd-list" role="listbox"></ul>
-    `;
-    document.body.appendChild(dialog);
-
-    const input = dialog.querySelector(".cmd-input");
-    const list = dialog.querySelector(".cmd-list");
-    let activeIdx = 0;
-
-    function render(query) {
-      const q = (query || "").trim().toLowerCase();
-      const matches = PALETTE_ITEMS.filter(
-        (item) => !q || item.label.toLowerCase().includes(q) || item.kind.toLowerCase().includes(q)
-      );
-      activeIdx = 0;
-      if (!matches.length) {
-        list.innerHTML = `<li class="cmd-empty">No matching destinations.</li>`;
-        return;
-      }
-      list.innerHTML = matches
-        .map((item, idx) => {
-          const attrs = item.external ? 'target="_blank" rel="noopener noreferrer"' : "";
-          return `<li class="cmd-item${idx === 0 ? " active" : ""}" role="option">
-            <a href="${item.href}" ${attrs}><span>${item.label}</span><span class="cmd-kind">${item.kind}</span></a>
-          </li>`;
-        })
-        .join("");
     }
 
-    function openPalette() {
-      input.value = "";
-      render("");
-      if (!dialog.open) dialog.showModal();
-      input.focus();
+    // Wire drawer buttons
+    document.getElementById("dossier-close")?.addEventListener("click", () => engine?.closeLandmark());
+    document.getElementById("dossier-prev")?.addEventListener("click", () => engine?.stepLandmark(-1));
+    document.getElementById("dossier-next")?.addEventListener("click", () => engine?.stepLandmark(1));
+
+    // Wire HUD toggles
+    const knightBtn = document.getElementById("toggle-knight-rules");
+    knightBtn?.addEventListener("click", () => {
+      const next = knightBtn.getAttribute("aria-pressed") !== "true";
+      knightBtn.setAttribute("aria-pressed", String(next));
+      engine?.setKnightRules(next);
+    });
+
+    const soundBtn = document.getElementById("toggle-sound");
+    soundBtn?.addEventListener("click", () => {
+      const next = soundBtn.getAttribute("aria-pressed") !== "true";
+      soundBtn.setAttribute("aria-pressed", String(next));
+      soundBtn.textContent = next ? "♪ Sound: On" : "♪ Sound: Off";
+      engine?.setSound(next);
+    });
+
+    // Wire mode switches + Recruiter prompt
+    const promptEl = document.getElementById("recruiter-prompt");
+    document.querySelectorAll("[data-open-clean]").forEach((el) => {
+      el.addEventListener("click", () => setViewMode("clean"));
+    });
+    document.querySelectorAll("[data-open-board]").forEach((el) => {
+      el.addEventListener("click", () => setViewMode("board"));
+    });
+    document.getElementById("recruiter-dismiss")?.addEventListener("click", () => {
+      promptEl?.classList.add("is-dismissed");
+    });
+
+    // Mount optional chess puzzle inside Clean Portfolio view too
+    const cleanPuzzle = document.getElementById("clean-chess-mount");
+    if (cleanPuzzle) {
+      window.VKRealm.mountChessPuzzle(cleanPuzzle);
     }
 
-    document.querySelectorAll("[data-cmd-open]").forEach((btn) => {
-      btn.addEventListener("click", openPalette);
-    });
+    initSpotlight();
+    initScrollSpy();
 
-    input.addEventListener("input", () => render(input.value));
-
-    input.addEventListener("keydown", (e) => {
-      const items = Array.from(list.querySelectorAll(".cmd-item"));
-      if (!items.length) return;
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        activeIdx = (activeIdx + 1) % items.length;
-        items.forEach((el, i) => el.classList.toggle("active", i === activeIdx));
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        activeIdx = (activeIdx - 1 + items.length) % items.length;
-        items.forEach((el, i) => el.classList.toggle("active", i === activeIdx));
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        dialog.close();
-      } else if (e.key === "Enter") {
-        e.preventDefault();
-        const link = items[activeIdx]?.querySelector("a");
-        if (link) link.click();
-      }
-    });
-
-    dialog.addEventListener("click", (e) => {
-      if (e.target === dialog) dialog.close();
-    });
-
-    document.addEventListener("keydown", (e) => {
-      const target = e.target;
-      const typing =
-        target instanceof HTMLElement &&
-        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
-
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        if (dialog.open) dialog.close();
-        else openPalette();
-      } else if (!typing && e.key === "/") {
-        e.preventDefault();
-        openPalette();
-      }
-    });
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    initThemeAndDepth();
-    initFilters();
-    initCommandPalette();
+    // Respect ?view=clean or #about/#experience/#projects/#education direct links
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("view") === "clean" || ["#about", "#experience", "#projects", "#education"].includes(window.location.hash)) {
+      setViewMode("clean", window.location.hash || null);
+    } else {
+      document.body.classList.add("mode-board");
+      document.body.classList.remove("mode-clean");
+    }
   });
 })();

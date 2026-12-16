@@ -1,8 +1,7 @@
-"""End-to-end browser verification for krishnanvignesh.github.io."""
+"""End-to-end browser verification for krishnanvignesh.github.io v2."""
 
 from __future__ import annotations
 
-import functools
 import http.server
 import socketserver
 import threading
@@ -13,20 +12,6 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 SITE_DIR = Path(__file__).resolve().parent.parent / "site"
-
-ROUTES = [
-    "/",
-    "/work/",
-    "/work/courtroom/",
-    "/work/trading-agents/",
-    "/work/ap-agent-harness/",
-    "/work/openenv-environments/",
-    "/work/oxford-academy/",
-    "/notes/",
-    "/notes/prompting-is-not-a-guardrail/",
-    "/about/",
-    "/404.html",
-]
 
 
 @pytest.fixture(scope="module")
@@ -52,7 +37,7 @@ def site_url() -> Iterator[str]:
         server.server_close()
 
 
-def test_all_routes_load_cleanly_desktop_and_mobile(site_url: str) -> None:
+def test_board_and_clean_modes_load_cleanly_desktop_and_mobile(site_url: str) -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         try:
@@ -64,9 +49,10 @@ def test_all_routes_load_cleanly_desktop_and_mobile(site_url: str) -> None:
                 page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
                 page.on("pageerror", lambda e: page_errors.append(str(e)))
 
-                for route in ROUTES:
+                for route in ("/", "/?view=clean", "/404.html"):
                     resp = page.goto(f"{site_url}{route}", wait_until="domcontentloaded")
                     assert resp is not None and resp.status == 200, f"{route} returned {resp and resp.status}"
+                    page.wait_for_timeout(150)
                     overflow = page.evaluate(
                         "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
                     )
@@ -79,15 +65,28 @@ def test_all_routes_load_cleanly_desktop_and_mobile(site_url: str) -> None:
             browser.close()
 
 
-def test_interactive_controls_theme_depth_filter_palette(site_url: str) -> None:
+def test_interactive_board_recruiter_switch_and_chess_puzzle(site_url: str) -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         try:
             page = browser.new_page(viewport={"width": 1280, "height": 900})
             page.goto(f"{site_url}/", wait_until="domcontentloaded")
+            page.wait_for_timeout(200)
 
-            # 1. Theme toggle persists across reload
-            assert page.evaluate("() => document.documentElement.getAttribute('data-theme')") == "dark"
+            # 1. Default landing is Interactive Board Mode with visible Recruiter Prompt
+            assert page.evaluate("() => document.body.classList.contains('mode-board')")
+            assert page.locator("#recruiter-prompt").is_visible()
+            assert page.locator("#realm-canvas").is_visible()
+
+            # 2. Switch to Clean Portfolio via Recruiter button
+            page.locator("#recruiter-prompt [data-open-clean]").click()
+            assert page.evaluate("() => document.body.classList.contains('mode-clean')")
+            assert page.locator("#clean-view").is_visible()
+            clean_text = page.locator("#clean-view").inner_text()
+            for expected in ("Wood Mackenzie", "Delhivery", "Cians Analytics", "Aquevix", "Aon", "Courtroom", "NGO-Farmer-Analysis"):
+                assert expected in clean_text, f"Missing expected entry in Clean View: {expected}"
+
+            # 3. Theme toggle persists across reload in Clean View
             page.click("[data-theme-toggle]")
             assert page.evaluate("() => document.documentElement.getAttribute('data-theme')") == "light"
             page.reload(wait_until="domcontentloaded")
@@ -95,32 +94,32 @@ def test_interactive_controls_theme_depth_filter_palette(site_url: str) -> None:
             page.click("[data-theme-toggle]")
             assert page.evaluate("() => document.documentElement.getAttribute('data-theme')") == "dark"
 
-            # 2. Simple <-> Engineer mode reveals technical invariants
-            eng_box = page.locator(".eng-detail").first
-            assert not eng_box.is_visible()
-            page.click('[data-view-mode="engineer"]')
-            assert eng_box.is_visible()
-            page.click('[data-view-mode="simple"]')
-            assert not eng_box.is_visible()
+            # 4. Solve Mate-in-1 Chess Puzzle (1. Rd8#) inside Clean View
+            page.locator(".puzzle-details summary").click()
+            page.locator('#clean-chess-mount [data-sq="d1"]').click()
+            page.locator('#clean-chess-mount [data-sq="d8"]').click()
+            assert "Checkmate! 1. Rd8#" in page.locator("#clean-chess-mount .mini-chess-status").inner_text()
 
-            # 3. Command palette opens with Ctrl+K and filters
-            page.keyboard.press("Control+k")
-            palette = page.locator("dialog#cmd-palette")
-            assert palette.is_visible()
-            page.fill("#cmd-palette .cmd-input", "courtroom")
-            items = page.locator("#cmd-palette .cmd-item")
-            assert items.count() >= 2
+            # 5. Return to Interactive Board, toggle Knight Rules, open landmark via engine
+            page.locator("[data-open-board]").click()
+            assert page.evaluate("() => document.body.classList.contains('mode-board')")
+            page.click("#toggle-knight-rules")
+            assert page.locator("#toggle-knight-rules").get_attribute("aria-pressed") == "true"
+            page.click("#toggle-knight-rules")
+            assert page.locator("#toggle-knight-rules").get_attribute("aria-pressed") == "false"
+
+            # Click real rendered Wood Mackenzie monument on canvas and verify drawer opens + Escape closes
+            pos = page.evaluate("() => window.__vkBoard.getLandmarkScreenPos('woodmac')")
+            assert pos is not None
+            page.mouse.click(pos["x"], pos["y"])
+            page.wait_for_timeout(700)
+            assert page.locator("#dossier-drawer.is-open").count() == 1
+            assert "Wood Mackenzie" in page.locator("#dossier-title").inner_text()
+            page.click("#dossier-next")
+            page.wait_for_timeout(700)
+            assert "Delhivery" in page.locator("#dossier-title").inner_text()
             page.keyboard.press("Escape")
-            assert not palette.is_visible()
-
-            # 4. Work page filter toggles OSS vs Private case studies
-            page.goto(f"{site_url}/work/", wait_until="domcontentloaded")
-            assert page.locator(".project-card:not(.is-hidden)").count() == 5
-            page.click('[data-filter="oss"]')
-            assert page.locator(".project-card:not(.is-hidden)").count() == 3
-            page.click('[data-filter="case-study"]')
-            assert page.locator(".project-card:not(.is-hidden)").count() == 2
-            page.click('[data-filter="all"]')
-            assert page.locator(".project-card:not(.is-hidden)").count() == 5
+            page.wait_for_timeout(150)
+            assert page.locator("#dossier-drawer.is-open").count() == 0
         finally:
             browser.close()
