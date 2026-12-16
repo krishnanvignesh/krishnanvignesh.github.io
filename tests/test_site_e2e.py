@@ -94,30 +94,51 @@ def test_interactive_board_recruiter_switch_and_chess_puzzle(site_url: str) -> N
             page.click("[data-theme-toggle]")
             assert page.evaluate("() => document.documentElement.getAttribute('data-theme')") == "dark"
 
-            # 4. Solve Mate-in-1 Chess Puzzle (1. Rd8#) inside Clean View
+            # 4. Solve Mate-in-1 Chess Puzzle (1. Rd8#) inside Clean View + verify square cells aren't squished
             page.locator(".puzzle-details summary").click()
+            sq_dims = page.evaluate("""() => {
+                const boxes = Array.from(document.querySelectorAll('#clean-chess-mount .mc-sq'))
+                    .map(el => el.getBoundingClientRect());
+                const widths = boxes.map(b => Math.round(b.width));
+                const heights = boxes.map(b => Math.round(b.height));
+                return { minW: Math.min(...widths), maxW: Math.max(...widths), minH: Math.min(...heights), maxH: Math.max(...heights) };
+            }""")
+            assert sq_dims["minW"] == sq_dims["maxW"] == sq_dims["minH"] == sq_dims["maxH"] == 32, f"Squished chess cells: {sq_dims}"
             page.locator('#clean-chess-mount [data-sq="d1"]').click()
             page.locator('#clean-chess-mount [data-sq="d8"]').click()
             assert "Checkmate! 1. Rd8#" in page.locator("#clean-chess-mount .mini-chess-status").inner_text()
 
-            # 5. Return to Interactive Board, toggle Knight Rules, open landmark via engine
+            # 5. Return to Interactive Board, toggle Architect <-> War-Knight & Music, capture pieces off board
             page.locator("[data-open-board]").click()
+            page.wait_for_timeout(120)
             assert page.evaluate("() => document.body.classList.contains('mode-board')")
+            assert page.locator("#hud-progress-count").text_content().strip() == "0 / 8"
+            assert "Architect" in page.locator("#toggle-knight-rules").inner_text()
             page.click("#toggle-knight-rules")
             assert page.locator("#toggle-knight-rules").get_attribute("aria-pressed") == "true"
+            assert "War-Knight" in page.locator("#toggle-knight-rules").inner_text()
             page.click("#toggle-knight-rules")
             assert page.locator("#toggle-knight-rules").get_attribute("aria-pressed") == "false"
 
-            # Click real rendered Wood Mackenzie monument on canvas and verify drawer opens + Escape closes
+            # Toggle music off and on cleanly
+            page.click("#toggle-sound")
+            assert "Off" in page.locator("#toggle-sound").inner_text()
+            page.click("#toggle-sound")
+            assert "On" in page.locator("#toggle-sound").inner_text()
+
+            # Click real rendered Wood Mackenzie monument -> captures off board (Explored 1 / 8)
             pos = page.evaluate("() => window.__vkBoard.getLandmarkScreenPos('woodmac')")
             assert pos is not None
             page.mouse.click(pos["x"], pos["y"])
-            page.wait_for_timeout(700)
+            page.wait_for_timeout(850)
             assert page.locator("#dossier-drawer.is-open").count() == 1
             assert "Wood Mackenzie" in page.locator("#dossier-title").inner_text()
+            assert page.evaluate("() => window.__vkBoard.getCapturedCount()") == 1
+            assert page.locator("#hud-progress-count").inner_text().strip() == "1 / 8"
             page.click("#dossier-next")
-            page.wait_for_timeout(700)
+            page.wait_for_timeout(850)
             assert "Delhivery" in page.locator("#dossier-title").inner_text()
+            assert page.evaluate("() => window.__vkBoard.getCapturedCount()") == 2
             page.keyboard.press("Escape")
             page.wait_for_timeout(150)
             assert page.locator("#dossier-drawer.is-open").count() == 0

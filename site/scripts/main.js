@@ -1,5 +1,6 @@
 (() => {
   const THEME_KEY = "vk-theme";
+  let boardEngine = null;
 
   function applyTheme(theme) {
     const t = theme === "light" ? "light" : "dark";
@@ -15,6 +16,9 @@
     const isClean = mode === "clean";
     document.body.classList.toggle("mode-clean", isClean);
     document.body.classList.toggle("mode-board", !isClean);
+
+    // Background music strictly plays ONLY in Interactive Board mode
+    boardEngine?.setBoardModeActive(!isClean);
 
     const url = new URL(window.location.href);
     if (isClean) {
@@ -82,7 +86,6 @@
       });
     });
 
-    // Dossier drawer elements
     const drawer = document.getElementById("dossier-drawer");
     const dCoord = document.getElementById("dossier-coord");
     const dTitle = document.getElementById("dossier-title");
@@ -92,8 +95,10 @@
 
     const engine = window.VKRealm.createBoardEngine({
       onSelectLandmark(lm, count, total) {
-        if (progressEl) progressEl.textContent = `${count} / ${total}`;
-        dCoord.textContent = `SQUARE ${lm.square.toUpperCase()} · ${lm.sub.toUpperCase()}`;
+        if (progressEl) {
+          progressEl.textContent = count >= total ? `${count} / ${total} ✦` : `${count} / ${total}`;
+        }
+        dCoord.textContent = `SQUARE ${lm.square.toUpperCase()} · VISITED · ${lm.sub.toUpperCase()}`;
         dTitle.textContent = lm.title;
         dSub.textContent = lm.subtitle;
 
@@ -117,7 +122,11 @@
         drawer.setAttribute("aria-hidden", "false");
         document.getElementById("recruiter-prompt")?.classList.add("is-dismissed");
 
-        // Bind inline actions
+        const chip = document.querySelector(`[data-jump-lm="${lm.id}"]`);
+        if (chip && !chip.textContent.startsWith("✓ ")) {
+          chip.textContent = `✓ ${lm.label}`;
+        }
+
         dBody.querySelectorAll("[data-drawer-action]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const act = btn.getAttribute("data-drawer-action");
@@ -126,7 +135,6 @@
           });
         });
 
-        // Mount interactive chess puzzle when on Off-the-Clock square
         const puzzleMount = dBody.querySelector("#drawer-chess-mount");
         if (puzzleMount) {
           window.VKRealm.mountChessPuzzle(puzzleMount, () => engine.celebrateBurst());
@@ -137,9 +145,10 @@
         drawer.setAttribute("aria-hidden", "true");
       },
     });
+
+    boardEngine = engine;
     window.__vkBoard = engine;
 
-    // Populate mobile quick-jump landmark ribbon
     const ribbon = document.getElementById("mobile-ribbon");
     if (ribbon && window.VKRealm?.LANDMARKS) {
       ribbon.innerHTML = window.VKRealm.LANDMARKS.map(
@@ -150,16 +159,15 @@
       });
     }
 
-    // Wire drawer buttons
     document.getElementById("dossier-close")?.addEventListener("click", () => engine?.closeLandmark());
     document.getElementById("dossier-prev")?.addEventListener("click", () => engine?.stepLandmark(-1));
     document.getElementById("dossier-next")?.addEventListener("click", () => engine?.stepLandmark(1));
 
-    // Wire HUD toggles
     const knightBtn = document.getElementById("toggle-knight-rules");
     knightBtn?.addEventListener("click", () => {
       const next = knightBtn.getAttribute("aria-pressed") !== "true";
       knightBtn.setAttribute("aria-pressed", String(next));
+      knightBtn.textContent = next ? "♞ Mode: War-Knight" : "✦ Mode: Architect";
       engine?.setKnightRules(next);
     });
 
@@ -167,11 +175,10 @@
     soundBtn?.addEventListener("click", () => {
       const next = soundBtn.getAttribute("aria-pressed") !== "true";
       soundBtn.setAttribute("aria-pressed", String(next));
-      soundBtn.textContent = next ? "♪ Sound: On" : "♪ Sound: Off";
+      soundBtn.textContent = next ? "♪ Music: On" : "♪ Music: Off";
       engine?.setSound(next);
     });
 
-    // Wire mode switches + Recruiter prompt
     const promptEl = document.getElementById("recruiter-prompt");
     document.querySelectorAll("[data-open-clean]").forEach((el) => {
       el.addEventListener("click", () => setViewMode("clean"));
@@ -183,7 +190,6 @@
       promptEl?.classList.add("is-dismissed");
     });
 
-    // Mount optional chess puzzle inside Clean Portfolio view too
     const cleanPuzzle = document.getElementById("clean-chess-mount");
     if (cleanPuzzle) {
       window.VKRealm.mountChessPuzzle(cleanPuzzle);
@@ -192,13 +198,13 @@
     initSpotlight();
     initScrollSpy();
 
-    // Respect ?view=clean or #about/#experience/#projects/#education direct links
     const params = new URLSearchParams(window.location.search);
     if (params.get("view") === "clean" || ["#about", "#experience", "#projects", "#education"].includes(window.location.hash)) {
       setViewMode("clean", window.location.hash || null);
     } else {
       document.body.classList.add("mode-board");
       document.body.classList.remove("mode-clean");
+      boardEngine?.setBoardModeActive(true);
     }
   });
 })();
