@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Vignesh Anand Krishnan</title>
+  <meta name="description" content="About Vignesh Anand Krishnan — engineering philosophy, technical stack, open-source work, and consulting focus in deterministic AI agent systems.">
+  <link rel="canonical" href="https://krishnanvignesh.github.io/about/">
+  <meta property="og:title" content="About — Vignesh Anand Krishnan">
+  <meta property="og:description" content="Engineering principles, stack, open-source tooling, and consulting areas in AI agent harnesses and production systems.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://krishnanvignesh.github.io/about/">
+  <meta property="og:image" content="https://krishnanvignesh.github.io/og-card.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>(function(){try{if(localStorage.getItem('vk-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a href="/" class="brand">
+      <span class="brand-mark" aria-hidden="true">VK</span>
+      <span>krishnanvignesh</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/work/">Work</a>
+      <a href="/notes/">Notes</a>
+      <a href="/about/" aria-current="page">About</a>
+      <a href="/#collaborate">Collaborate</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="view-switch" role="group" aria-label="Reading depth">
+        <button class="view-btn active" type="button" data-view-mode="simple" aria-pressed="true">Simple</button>
+        <button class="view-btn" type="button" data-view-mode="engineer" aria-pressed="false">Engineer</button>
+      </div>
+      <button class="icon-btn" type="button" data-cmd-open aria-label="Open command palette">
+        <span class="cmd-trigger-label">Search</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false">
+        <span data-theme-icon aria-hidden="true">☀</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="wrap-narrow">
+      <div class="breadcrumb"><a href="/">Home</a> / About</div>
+      <h1>About Me</h1>
+      <p class="lead">
+        I'm Vignesh Anand Krishnan, a Senior AI &amp; Systems Engineer based in New Delhi. I care deeply about turning fragile LLM prototypes into deterministic, testable, cost-conscious production software.
+      </p>
+    </div>
+  </section>
+
+  <article class="prose">
+    <div class="wrap-narrow">
+      <h2>How I think about engineering</h2>
+      <p>
+        Working extensively with autonomous agents — both coding agents and live financial decision loops — taught me one recurring lesson: <strong>probabilistic models belong inside deterministic cages</strong>.
+      </p>
+      <p>
+        When an agent is asked via a markdown rule not to skip tests, modify unrelated files, or misclassify a risk rating, it will comply most of the time and silently violate the rule on the exact run that matters. Putting hard invariants into AST strippers, shell hooks, strict parsers, encrypted atomic stores, and isolated capital budgets shifts reliability from "usually works" to "provably holds."
+      </p>
+
+      <div class="callout">
+        <p><strong>Default engineering bias:</strong> fewer dependencies, reproducible local benchmarks, explicit failure modes, and infrastructure that costs $0 when static artifacts do the job.</p>
+      </div>
+
+      <h2>Core interests</h2>
+      <ul>
+        <li><strong>Deterministic AI Agent Guardrails &amp; Evals:</strong> Building zero-token pre/post execution hooks, AST interface isolation for blind spec testing, and adversarial review loops (see <a href="/work/courtroom/">Courtroom</a>).</li>
+        <li><strong>Direct-SDK Agent Harnesses:</strong> Designing minimal, provider-agnostic execution loops with canonical history formats, human-in-the-loop pause/resume, and crash reconciliation (see <a href="/work/ap-agent-harness/">AP Agent Harness</a>).</li>
+        <li><strong>Autonomous Multi-Agent &amp; Decision Systems:</strong> Combining technical funnels, multi-agent LangGraph debate, visual rule-graph compilers, and OpenEnv RL simulations (see <a href="/work/trading-agents/">TradingAgents Live</a> and <a href="/work/openenv-environments/">OpenEnv Environments</a>).</li>
+        <li><strong>Pragmatic Full-Stack Systems:</strong> Shipping clean React/TypeScript and FastAPI/Express backends — and knowing when to simplify an entire production web app into static assets (see <a href="/work/oxford-academy/">Ox-ford Academy</a>).</li>
+      </ul>
+
+      <h2>Technical stack</h2>
+      <div class="stack-grid">
+        <div class="stack-box">
+          <h3>Languages &amp; Core</h3>
+          <div class="stack-row" style="border-top:none;padding-top:0;margin-top:0;">
+            <span class="pill">Python 3.11+</span>
+            <span class="pill">TypeScript</span>
+            <span class="pill">JavaScript</span>
+            <span class="pill">SQL</span>
+            <span class="pill">HTML5 / CSS3</span>
+          </div>
+        </div>
+        <div class="stack-box">
+          <h3>AI, Agents &amp; RL</h3>
+          <div class="stack-row" style="border-top:none;padding-top:0;margin-top:0;">
+            <span class="pill">MCP</span>
+            <span class="pill">Anthropic SDK</span>
+            <span class="pill">OpenAI / DeepSeek SDK</span>
+            <span class="pill">LangGraph</span>
+            <span class="pill">OpenEnv</span>
+            <span class="pill">AST Guardrails</span>
+          </div>
+        </div>
+        <div class="stack-box">
+          <h3>Web &amp; Data</h3>
+          <div class="stack-row" style="border-top:none;padding-top:0;margin-top:0;">
+            <span class="pill">FastAPI</span>
+            <span class="pill">React / Vite</span>
+            <span class="pill">Express</span>
+            <span class="pill">PostgreSQL / Drizzle</span>
+            <span class="pill">SQLite</span>
+          </div>
+        </div>
+        <div class="stack-box">
+          <h3>Infra &amp; Verification</h3>
+          <div class="stack-row" style="border-top:none;padding-top:0;margin-top:0;">
+            <span class="pill">Docker</span>
+            <span class="pill">GitHub Actions</span>
+            <span class="pill">GitHub Pages</span>
+            <span class="pill">DigitalOcean</span>
+            <span class="pill">Cloudflare</span>
+            <span class="pill">pytest / Playwright</span>
+          </div>
+        </div>
+      </div>
+
+      <h2>Open source &amp; community</h2>
+      <ul>
+        <li><strong><a href="https://github.com/krishnanvignesh/courtroom" target="_blank" rel="noopener">Courtroom</a>:</strong> Published on <a href="https://pypi.org/project/agent-courtroom/" target="_blank" rel="noopener">PyPI (<code>agent-courtroom</code>)</a>, listed on Glama MCP Server, with native plugins across Claude Code, Codex, Cursor, Antigravity, and a zero-dependency GitHub Action.</li>
+        <li><strong>Upstream ecosystem contributions:</strong> Open PRs contributing MCP server listings and risk-adaptive anti-drift rules to community repositories (<code>awesome-mcp-servers</code>, <code>awesome-cursorrules</code>).</li>
+        <li><strong><a href="https://github.com/Scaler-Community-Projects/NGO-Farmer-Analysis" target="_blank" rel="noopener">NGO-Farmer-Analysis</a>:</strong> Community web platform built for the SS-SWERA / PANI NGO to digitize and analyze farmer crop yield data.</li>
+      </ul>
+
+      <h2>Consulting &amp; working together</h2>
+      <p>
+        I'm open to conversations around senior AI systems engineering roles as well as selective technical consulting — especially around hardening coding/workflow agents, designing deterministic evaluation harnesses, building direct-SDK or MCP integrations, and simplifying over-engineered stacks.
+      </p>
+      <div class="cta-row" style="margin-top:20px;">
+        <a class="btn btn-primary" href="https://www.linkedin.com/in/vignesh-krishnan/" target="_blank" rel="noopener">Connect on LinkedIn</a>
+        <a class="btn btn-outline" href="https://github.com/krishnanvignesh" target="_blank" rel="noopener">GitHub Profile</a>
+        <a class="btn btn-outline" href="/work/">Browse Case Studies</a>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>Vignesh Anand Krishnan · Zero-build static site · Hosted on GitHub Pages</div>
+    <div class="footer-links">
+      <a href="/work/">Work</a>
+      <a href="/notes/">Notes</a>
+      <a href="/about/">About</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="https://github.com/krishnanvignesh" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/vignesh-krishnan/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/scripts/main.js" defer></script>
+</body>
+</html>

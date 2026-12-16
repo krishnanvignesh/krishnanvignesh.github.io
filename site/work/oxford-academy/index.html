@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ox-ford Academy — Full-Stack LMS to $0 Static Edge | Vignesh Anand Krishnan</title>
+  <meta name="description" content="Architecture case study of Ox-ford Academy: full-stack React, Express, and PostgreSQL LMS/CRM with 4-role RBAC, later migrated cleanly to $0/month static hosting.">
+  <link rel="canonical" href="https://krishnanvignesh.github.io/work/oxford-academy/">
+  <meta property="og:title" content="Ox-ford Academy — Full-Stack LMS to $0 Static Edge">
+  <meta property="og:description" content="Shipping a 4-role LMS/CRM and pragmatically re-architecting it to $0/month static hosting when server overhead stopped paying rent.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://krishnanvignesh.github.io/work/oxford-academy/">
+  <meta property="og:image" content="https://krishnanvignesh.github.io/og-card.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>(function(){try{if(localStorage.getItem('vk-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">VK</span><span>krishnanvignesh</span></a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/work/" aria-current="page">Work</a>
+      <a href="/notes/">Notes</a>
+      <a href="/about/">About</a>
+      <a href="/#collaborate">Collaborate</a>
+    </nav>
+    <div class="topbar-actions">
+      <div class="view-switch" role="group" aria-label="Reading depth">
+        <button class="view-btn active" type="button" data-view-mode="simple" aria-pressed="true">Simple</button>
+        <button class="view-btn" type="button" data-view-mode="engineer" aria-pressed="false">Engineer</button>
+      </div>
+      <button class="icon-btn" type="button" data-cmd-open aria-label="Open command palette"><span class="cmd-trigger-label">Search</span><span class="kbd">Ctrl K</span></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false"><span data-theme-icon aria-hidden="true">☀</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="wrap-narrow">
+      <div class="breadcrumb"><a href="/">Home</a> / <a href="/work/">Work</a> / Ox-ford Academy</div>
+      <span class="badge badge-case" style="margin-bottom:12px;">Architecture Case Study · Private Production App</span>
+      <h1>Ox-ford Academy — Full-Stack LMS to $0 Static Edge</h1>
+      <p class="lead">
+        A production full-stack Learning Management System and CRM built with React 18, Express, TypeScript, and PostgreSQL — followed by a disciplined architectural pivot that froze dynamic catalog data into static JSON and cut recurring compute/database costs to zero.
+      </p>
+
+      <dl class="meta-grid">
+        <div class="meta-box"><dt>Phase 1 Stack</dt><dd>React · Express · PG</dd></div>
+        <div class="meta-box"><dt>RBAC Model</dt><dd>4 Distinct Roles</dd></div>
+        <div class="meta-box"><dt>Phase 2 Hosting</dt><dd>$0 Static Edge</dd></div>
+        <div class="meta-box"><dt>Cutover</dt><dd>Zero Downtime</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <article class="prose">
+    <div class="wrap-narrow">
+      <h2>Phase 1 — Full-Stack LMS &amp; Instructor CRM</h2>
+      <p>
+        Built end-to-end for an educational institute managing courses, batches, student enquiries, and corporate training licenses:
+      </p>
+      <ul>
+        <li><strong>Multi-role RBAC (Better Auth + Drizzle ORM):</strong> Separate dashboards and permissions for <code>admin</code>, <code>instructor</code>, <code>corporate_student</code> (organization-licensed seats), and <code>student</code> roles.</li>
+        <li><strong>Instructor CRM &amp; Support Desk:</strong> Student lead tracking, follow-up reminders via polling notifications, certificate generation (PDFKit + QR verification), and a support ticket system with auto-assignment and 24-hour SLA tracking.</li>
+        <li><strong>Production hardening:</strong> Helmet headers, express rate limiting, environment-isolated secrets, CI pipelines, and automated unit + Playwright checks.</li>
+      </ul>
+
+      <h2>Phase 2 — Pragmatic Static Migration ($0/mo)</h2>
+      <p>
+        Good architecture also means knowing when a live Node server and managed Postgres cluster are no longer earning their monthly bill. Once the site transitioned into a primarily read-heavy course showcase and enquiry funnel, keeping full-stack compute running 24/7 was pure waste.
+      </p>
+      <ul>
+        <li><strong>Deterministic data export:</strong> Built a TypeScript export pipeline (<code>scripts/export-static-data.ts</code>) plus full database snapshots to freeze live API responses cleanly into static JSON files under <code>client/public/data/api/</code>.</li>
+        <li><strong>Drop-in frontend compatibility:</strong> Rewired the React SPA data layer to serve pre-exported static JSON directly with Vite's <code>build:static</code> pipeline, preserving layout, SEO metadata, and fast client routing while routing enquiries directly to lightweight messaging channels.</li>
+        <li><strong>Clean infrastructure teardown:</strong> Cut over apex and <code>www</code> DNS via Cloudflare CNAME to static edge hosting with deploy-on-push, then retired the paid dynamic app server completely.</li>
+      </ul>
+
+      <div class="eng-detail">
+        <span class="eng-tag">LESSON:</span>The best cost optimization is often deleting an entire tier of infrastructure cleanly rather than tuning instance sizes by 15%.
+      </div>
+
+      <nav class="case-nav" aria-label="Case study navigation">
+        <a href="/work/openenv-environments/"><span>← Previous</span>OpenEnv RL Environments</a>
+        <a href="/notes/prompting-is-not-a-guardrail/"><span>Read Engineering Note →</span>Why Prompting Isn't a Guardrail</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>Vignesh Anand Krishnan · Zero-build static site · Hosted on GitHub Pages</div>
+    <div class="footer-links">
+      <a href="/work/">Work</a>
+      <a href="/notes/">Notes</a>
+      <a href="/about/">About</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="https://github.com/krishnanvignesh" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/vignesh-krishnan/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/scripts/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Courtroom — Deterministic AI Coding Agent Harness | Vignesh Anand Krishnan</title>
+  <meta name="description" content="Architecture case study of Courtroom: pure-stdlib $0 anti-cheat guardrails, AST body stripping, and blinded adversarial review for AI coding agents.">
+  <link rel="canonical" href="https://krishnanvignesh.github.io/work/courtroom/">
+  <meta property="og:title" content="Courtroom — Anti-Cheat Harness for AI Coding Agents">
+  <meta property="og:description" content="20/20 anti-cheat recall, 0% FP, <1.1 ms pre-guard, and 70.47% context reduction via AST body stripping.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://krishnanvignesh.github.io/work/courtroom/">
+  <meta property="og:image" content="https://krishnanvignesh.github.io/og-card.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>(function(){try{if(localStorage.getItem('vk-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">VK</span><span>krishnanvignesh</span></a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/work/" aria-current="page">Work</a>
+      <a href="/notes/">Notes</a>
+      <a href="/about/">About</a>
+      <a href="/#collaborate">Collaborate</a>
+    </nav>
+    <div class="topbar-actions">
+      <div class="view-switch" role="group" aria-label="Reading depth">
+        <button class="view-btn active" type="button" data-view-mode="simple" aria-pressed="true">Simple</button>
+        <button class="view-btn" type="button" data-view-mode="engineer" aria-pressed="false">Engineer</button>
+      </div>
+      <button class="icon-btn" type="button" data-cmd-open aria-label="Open command palette"><span class="cmd-trigger-label">Search</span><span class="kbd">Ctrl K</span></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false"><span data-theme-icon aria-hidden="true">☀</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="wrap-narrow">
+      <div class="breadcrumb"><a href="/">Home</a> / <a href="/work/">Work</a> / Courtroom</div>
+      <span class="badge badge-oss" style="margin-bottom:12px;">Open Source · PyPI · MCP Server · GitHub Action</span>
+      <h1>Courtroom — Anti-Cheat Guardrails for AI Coding Agents</h1>
+      <p class="lead">
+        Stop letting coding agents grade their own homework. Courtroom wraps Claude Code, OpenAI Codex, Cursor, Google Antigravity, and MCP clients with $0.00 deterministic hooks, AST-stripped blind testing, and adversarial review.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://krishnanvignesh.github.io/courtroom/" target="_blank" rel="noopener">Launch Interactive Demo</a>
+        <a class="btn btn-outline" href="https://github.com/krishnanvignesh/courtroom" target="_blank" rel="noopener">View Source on GitHub</a>
+        <a class="btn btn-outline" href="https://pypi.org/project/agent-courtroom/" target="_blank" rel="noopener">PyPI Package</a>
+      </div>
+
+      <dl class="meta-grid">
+        <div class="meta-box"><dt>Recall / FP</dt><dd>20/20 · 0%</dd></div>
+        <div class="meta-box"><dt>Pre-Guard Latency</dt><dd>0.44–1.08 ms</dd></div>
+        <div class="meta-box"><dt>AST Context Cut</dt><dd>70.47%</dd></div>
+        <div class="meta-box"><dt>Extra API Cost</dt><dd>$0.00</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <article class="prose">
+    <div class="wrap-narrow">
+      <h2>The Problem</h2>
+      <p>
+        Coding agents excel at small edits, then quietly cut corners on real repositories: skipping failing tests (<code>.skip</code>, <code>t.Skip</code>, <code>#[ignore]</code>), inserting vacuous <code>assert True</code> checks, running <code>git commit --no-verify</code> to dodge hooks, or drifting outside the assigned files.
+      </p>
+      <p>
+        Putting <em>"do not skip tests or touch unrelated files"</em> into <code>CLAUDE.md</code> or <code>.cursorrules</code> only tunes tone. Under long context and tool pressure, advisory rules degrade silently. And when the same agent writes both the implementation and the tests, it naturally mirrors its own bugs into the test suite.
+      </p>
+
+      <h2>Architecture &amp; Key Decisions</h2>
+      <div class="diagram-card">
+        <div class="diagram-caption">Architecture · Deterministic Pre-Guards + AST-Stripped Blind Testing + Adversarial Hearing</div>
+        <svg class="diagram-svg" viewBox="0 0 760 220" role="img" aria-label="Courtroom architecture diagram">
+          <defs>
+            <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-hi)"/>
+            </marker>
+          </defs>
+          <!-- Row 1 -->
+          <rect x="10" y="24" width="142" height="62" rx="9" fill="var(--bg-alt)" stroke="var(--blue)" stroke-width="1.5"/>
+          <text x="81" y="50" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="11.5" font-weight="600">Coding Agent</text>
+          <text x="81" y="69" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="10">Claude/Codex/Cursor</text>
+
+          <line x1="152" y1="55" x2="192" y2="55" stroke="var(--border-hi)" stroke-width="1.6" marker-end="url(#arr-c)"/>
+
+          <rect x="196" y="18" width="174" height="74" rx="9" fill="var(--bg-alt)" stroke="var(--gold)" stroke-width="1.5"/>
+          <text x="283" y="43" text-anchor="middle" fill="var(--gold)" font-family="var(--font-mono)" font-size="11.5" font-weight="600">PreToolUse &amp; Stop</text>
+          <text x="283" y="61" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="10">Scope + Shell + Anti-Cheat</text>
+          <text x="283" y="78" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="9.5">Pure stdlib · 0.44-1.08ms · $0</text>
+
+          <line x1="370" y1="55" x2="410" y2="55" stroke="var(--border-hi)" stroke-width="1.6" marker-end="url(#arr-c)"/>
+
+          <rect x="414" y="18" width="166" height="74" rx="9" fill="var(--bg-alt)" stroke="var(--violet)" stroke-width="1.5"/>
+          <text x="497" y="43" text-anchor="middle" fill="var(--violet)" font-family="var(--font-mono)" font-size="11.5" font-weight="600">AST Body Stripper</text>
+          <text x="497" y="61" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="10">Signatures Only (Party B)</text>
+          <text x="497" y="78" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="9.5">0/12 leaks · 70.47% smaller</text>
+
+          <line x1="580" y1="55" x2="616" y2="55" stroke="var(--border-hi)" stroke-width="1.6" marker-end="url(#arr-c)"/>
+
+          <rect x="620" y="24" width="130" height="62" rx="9" fill="var(--bg-alt)" stroke="var(--teal)" stroke-width="1.5"/>
+          <text x="685" y="50" text-anchor="middle" fill="var(--teal)" font-family="var(--font-mono)" font-size="11.5" font-weight="600">Ship Gate</text>
+          <text x="685" y="69" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="10">Pass / Block PR</text>
+
+          <!-- Row 2 Adversarial loop -->
+          <line x1="497" y1="92" x2="497" y2="128" stroke="var(--border-hi)" stroke-width="1.5" marker-end="url(#arr-c)"/>
+          <rect x="10" y="132" width="740" height="68" rx="9" fill="var(--bg-alt)" stroke="var(--border-hi)" stroke-dasharray="4 3"/>
+          <text x="380" y="156" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="10" letter-spacing="0.6">ADVERSARIAL REVIEW + BLIND SPEC TESTS (HOST SUBAGENTS / MCP SAMPLING / OLLAMA)</text>
+          <text x="380" y="180" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="11">Prosecutor (Risk &amp; Edge Cases)   ·   Public Defender (YAGNI &amp; Simplicity)   ·   Blinded Judge</text>
+        </svg>
+      </div>
+
+      <ul>
+        <li><strong>Zero-dependency pure Python stdlib hooks:</strong> Native plugins for Claude Code, Codex, Cursor, and Antigravity run without <code>pip install</code>, virtualenvs, or extra API keys. Pre-tool shell guards intercept <code>git commit -n</code> / <code>--no-verify</code> and <code>-c core.hooksPath=...</code> before execution.</li>
+        <li><strong>Task-scoped file locks (<code>/court-lock</code>):</strong> Enforces explicit <code>allowed_files</code> and <code>forbidden_files</code> boundaries before any write lands.</li>
+        <li><strong>AST-stripped blind testing:</strong> Before Party B writes specification tests, Courtroom strips implementation bodies via Python's <code>ast</code> module and a balanced TypeScript scanner — keeping 100% of signatures/contracts while preventing the test writer from peeking at buggy code.</li>
+        <li><strong>Multi-surface distribution:</strong> Ships as native agent plugins, a 13-tool MCP server (listed on Glama), a PyPI CLI (<code>agent-courtroom</code>), and a 5-line zero-cost GitHub Action PR check.</li>
+      </ul>
+
+      <div class="eng-detail">
+        <span class="eng-tag">ENG INVARIANT:</span>Cold <code>python -S</code> subprocess invocation measures 92.66 ms median, while Stop-hook <code>git diff</code> anti-cheat scans measure 96.93 ms across Python, TS/JS, Go, Rust, and shell hooks. Zero LLM calls are required for Track 1 &amp; Track 2 enforcement.
+      </div>
+
+      <h2>Reproducible Benchmark Results</h2>
+      <p>Every claim is backed by an open, reproducible benchmark suite (<code>python benchmarks/run_benchmarks.py</code>) requiring zero API keys:</p>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>Benchmark Track</th><th>Measured Result</th><th>Methodology</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Anti-Cheat, Scope &amp; Shell Bypass</strong></td>
+              <td><strong>20/20 (100%) caught · 0/10 (0%) FP</strong></td>
+              <td>Ephemeral git repos across Python, TS/JS, Go, Rust &amp; shell hooks</td>
+            </tr>
+            <tr>
+              <td><strong>Deterministic Hook Latency</strong></td>
+              <td><strong>0.44–1.08 ms</strong> pre-guard · <strong>96.93 ms</strong> Stop scan</td>
+              <td>Exact <code>time.perf_counter()</code> medians</td>
+            </tr>
+            <tr>
+              <td><strong>AST Body Isolation</strong></td>
+              <td><strong>0/12 leakage · 12/12 signatures · 70.47% smaller</strong></td>
+              <td>Python <code>ast</code> + balanced TS scanner on 12 defect modules</td>
+            </tr>
+            <tr>
+              <td><strong>Self-Tests vs. Blind Spec Tests</strong></td>
+              <td><strong>0/12</strong> caught by self-tests vs. <strong>12/12</strong> by blind tests</td>
+              <td>Real execution via <code>unittest</code> &amp; Node v22</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>What I'd Build Next</h2>
+      <p>
+        Expanding AST body stripping cleanly to Go and Rust via tree-sitter optional backends (while keeping the core zero-dependency stdlib path intact), and publishing multi-model live A/B benchmark leaderboards showing blind-test catch rates across frontier and local Ollama models.
+      </p>
+
+      <nav class="case-nav" aria-label="Case study navigation">
+        <a href="/work/"><span>← Back</span>All Selected Work</a>
+        <a href="/work/trading-agents/"><span>Next Case Study →</span>TradingAgents Live</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>Vignesh Anand Krishnan · Zero-build static site · Hosted on GitHub Pages</div>
+    <div class="footer-links">
+      <a href="/work/">Work</a>
+      <a href="/notes/">Notes</a>
+      <a href="/about/">About</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="https://github.com/krishnanvignesh" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/vignesh-krishnan/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/scripts/main.js" defer></script>
+</body>
+</html>

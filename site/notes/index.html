@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engineering Notes — Vignesh Anand Krishnan</title>
+  <meta name="description" content="Short, technical engineering notes on deterministic AI agent guardrails, multi-agent systems, and pragmatic software architecture.">
+  <link rel="canonical" href="https://krishnanvignesh.github.io/notes/">
+  <link rel="alternate" type="application/rss+xml" title="Vignesh Anand Krishnan — Engineering Notes" href="/rss.xml">
+  <meta property="og:title" content="Engineering Notes — Vignesh Anand Krishnan">
+  <meta property="og:description" content="Field notes on deterministic AI agent harnesses, guardrails, and production software systems.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://krishnanvignesh.github.io/notes/">
+  <meta property="og:image" content="https://krishnanvignesh.github.io/og-card.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>(function(){try{if(localStorage.getItem('vk-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">VK</span><span>krishnanvignesh</span></a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/work/">Work</a>
+      <a href="/notes/" aria-current="page">Notes</a>
+      <a href="/about/">About</a>
+      <a href="/#collaborate">Collaborate</a>
+    </nav>
+    <div class="topbar-actions">
+      <div class="view-switch" role="group" aria-label="Reading depth">
+        <button class="view-btn active" type="button" data-view-mode="simple" aria-pressed="true">Simple</button>
+        <button class="view-btn" type="button" data-view-mode="engineer" aria-pressed="false">Engineer</button>
+      </div>
+      <button class="icon-btn" type="button" data-cmd-open aria-label="Open command palette"><span class="cmd-trigger-label">Search</span><span class="kbd">Ctrl K</span></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false"><span data-theme-icon aria-hidden="true">☀</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="wrap-narrow">
+      <div class="breadcrumb"><a href="/">Home</a> / Notes</div>
+      <h1>Engineering Notes</h1>
+      <p class="lead">
+        Field notes written after something actually broke in production or passed a benchmark — focusing on agent harnesses, guardrails, and systems design.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-outline btn-sm" href="/rss.xml">Subscribe via RSS</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap-narrow" style="display:grid;gap:18px;">
+      <a class="note-card" href="/notes/prompting-is-not-a-guardrail/">
+        <div class="note-meta">DECEMBER 16, 2026 · 5 MIN READ · AI AGENTS · GUARDRAILS · DETERMINISM</div>
+        <h3>Why Prompting Isn't a Guardrail</h3>
+        <p>
+          Writing "never skip tests" or "never place a trade on an Avoid rating" into a system prompt works right up until context lengthens or tool pressure spikes. Lessons from building Courtroom and TradingAgents Live on moving invariants out of prose and into deterministic hooks, AST strippers, and strict parsers.
+        </p>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>Vignesh Anand Krishnan · Zero-build static site · Hosted on GitHub Pages</div>
+    <div class="footer-links">
+      <a href="/work/">Work</a>
+      <a href="/notes/">Notes</a>
+      <a href="/about/">About</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="https://github.com/krishnanvignesh" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/vignesh-krishnan/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/scripts/main.js" defer></script>
+</body>
+</html>
